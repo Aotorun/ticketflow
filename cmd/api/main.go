@@ -23,6 +23,9 @@ import (
 
 func main() {
 	cfg := config.Load()
+	if cfg.JWTSecret == "" {
+		log.Fatal("empty JWT_SECRET")
+	}
 
 	r := gin.Default()
 	if err := r.SetTrustedProxies(nil); err != nil {

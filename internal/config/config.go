@@ -6,6 +6,7 @@ type Config struct {
 	DatabaseURL string
 	RedisAddr   string
 	HTTPAddr    string
+	JWTSecret   string
 }
 
 func Load() Config {
@@ -13,6 +14,7 @@ func Load() Config {
 		DatabaseURL: get("DATABASE_URL", "postgres://ticketflow:ticketflow@localhost:5432/ticketflow"),
 		RedisAddr:   get("REDIS_ADDR", "localhost:6379"),
 		HTTPAddr:    get("HTTP_ADDR", ":8080"),
+		JWTSecret:   get("JWT_SECRET", ""),
 	}
 }
 

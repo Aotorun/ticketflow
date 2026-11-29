@@ -14,9 +14,10 @@ Go, Gin, PostgreSQL, Redis, Docker Compose
 ```bash
 docker compose up -d
 docker compose exec -T postgres psql -U ticketflow -d ticketflow < migrations/0001_init.sql
+docker compose exec -T postgres psql -U ticketflow -d ticketflow < migrations/0002_unique_active_booking.sql
 cp .env.example .env
 go run ./cmd/seed
-GIN_MODE=release go run ./cmd/api
+JWT_SECRET=$(openssl rand -hex 32) GIN_MODE=release go run ./cmd/api
 ```
 `go run ./cmd/seed` печатает id события.
 
