@@ -72,9 +72,10 @@ func main() {
 	}()
 
 	r.GET("/events/:id/seats", h.GetSeatMap)
-	r.POST("/events/:id/reserve", h.ReserveAny)
-	r.POST("/events/:id/seats/:seat_id/reserve", h.ReserveSpecific)
-	r.POST("/events/:id/seats/:seat_id/confirm", h.Confirm)
+	authorized := r.Group("/", handler.AuthMiddleware([]byte(cfg.JWTSecret)))
+	authorized.POST("/events/:id/reserve", h.ReserveAny)
+	authorized.POST("/events/:id/seats/:seat_id/reserve", h.ReserveSpecific)
+	authorized.POST("/events/:id/seats/:seat_id/confirm", h.Confirm)
 
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: r}
 	errCh := make(chan error, 1)

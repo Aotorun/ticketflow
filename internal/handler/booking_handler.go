@@ -15,10 +15,6 @@ import (
 
 const holdTTL = 5 * time.Minute
 
-type reserveRequest struct {
-	UserID uuid.UUID `json:"user_id" binding:"required"`
-}
-
 type SeatResponse struct {
 	SeatID    uuid.UUID         `json:"seat_id"`
 	Status    domain.SeatStatus `json:"status"`
@@ -67,12 +63,13 @@ func (h *BookingHandler) ReserveAny(c *gin.Context) {
 		return
 	}
 
-	req, ok := bindReserve(c)
+	userID, ok := userIDFromContext(c)
 	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
 	}
 
-	seatID, err := h.svc.ReserveAny(c.Request.Context(), eventID, req.UserID, holdTTL)
+	seatID, err := h.svc.ReserveAny(c.Request.Context(), eventID, userID, holdTTL)
 	if err != nil {
 		c.JSON(handlingError(err))
 		return
@@ -92,12 +89,13 @@ func (h *BookingHandler) ReserveSpecific(c *gin.Context) {
 		return
 	}
 
-	req, ok := bindReserve(c)
+	userID, ok := userIDFromContext(c)
 	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
 	}
 
-	err := h.svc.ReserveSpecific(c.Request.Context(), eventID, seatID, req.UserID, holdTTL)
+	err := h.svc.ReserveSpecific(c.Request.Context(), eventID, seatID, userID, holdTTL)
 	if err != nil {
 		c.JSON(handlingError(err))
 		return
@@ -117,12 +115,13 @@ func (h *BookingHandler) Confirm(c *gin.Context) {
 		return
 	}
 
-	req, ok := bindReserve(c)
+	userID, ok := userIDFromContext(c)
 	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 		return
 	}
 
-	err := h.svc.Confirm(c.Request.Context(), eventID, seatID, req.UserID)
+	err := h.svc.Confirm(c.Request.Context(), eventID, seatID, userID)
 	if err != nil {
 		c.JSON(handlingError(err))
 		return
@@ -158,15 +157,4 @@ func parseUUIDParam(c *gin.Context, name string) (uuid.UUID, bool) {
 	}
 
 	return param, true
-}
-
-func bindReserve(c *gin.Context) (reserveRequest, bool) {
-	var req reserveRequest
-	err := c.ShouldBindJSON(&req)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
-		return req, false
-	}
-
-	return req, true
 }
