@@ -15,6 +15,7 @@ Go, Gin, PostgreSQL, Redis, Docker Compose
 docker compose up -d
 docker compose exec -T postgres psql -U ticketflow -d ticketflow < migrations/0001_init.sql
 docker compose exec -T postgres psql -U ticketflow -d ticketflow < migrations/0002_unique_active_booking.sql
+docker compose exec -T postgres psql -U ticketflow -d ticketflow < migrations/0003_users.sql
 cp .env.example .env
 go run ./cmd/seed
 JWT_SECRET=$(openssl rand -hex 32) GIN_MODE=release go run ./cmd/api
