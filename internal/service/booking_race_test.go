@@ -25,7 +25,7 @@ func setup(t *testing.T) (*service.BookingService, *postgres.BookingRepo, *pgxpo
 	ctx := context.Background()
 	pool, err := postgres.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
-		t.Skipf("no connection to posgres")
+		t.Skipf("no connection to postgres")
 	}
 	t.Log("postgres connected")
 

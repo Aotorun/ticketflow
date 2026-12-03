@@ -8,4 +8,6 @@ var (
 	ErrSeatNotFound     = errors.New("seat not found")
 	ErrNotHolder        = errors.New("not holder")
 	ErrHoldExpired      = errors.New("hold expired")
+	ErrEmailTaken       = errors.New("email already exist")
+	ErrUserNotFound     = errors.New("user not found")
 )
