@@ -7,6 +7,7 @@ import (
 
 	"github.com/Aotorun/ticketflow/internal/domain"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -31,4 +32,18 @@ func (u *UserRepo) CreateUser(ctx context.Context, email, passwordHash string) (
 	}
 
 	return id, nil
+}
+
+func (u *UserRepo) GetUserByEmail(ctx context.Context, email string) (domain.User, error) {
+	var user domain.User
+	err := u.pool.QueryRow(ctx, "SELECT id, email, password_hash FROM users WHERE lower(email) = lower($1)", email).Scan(&user.ID, &user.Email, &user.PasswordHash)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return user, domain.ErrUserNotFound
+		}
+
+		return user, fmt.Errorf("get user: %w", err)
+	}
+
+	return user, nil
 }

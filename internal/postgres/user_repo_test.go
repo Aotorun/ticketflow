@@ -67,3 +67,41 @@ func TestCreateUser(t *testing.T) {
 		t.Errorf("create second user: %v", err)
 	}
 }
+
+func TestGetUser(t *testing.T) {
+	ctx := context.Background()
+	pool, userRepo := setup(t)
+	email := fmt.Sprintf("test-%s@example.com", uuid.New())
+
+	id, err := userRepo.CreateUser(ctx, email, "a")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() {
+		if _, err := pool.Exec(ctx, "DELETE FROM users WHERE id = $1", id); err != nil {
+			t.Logf("cleanup: %v", err)
+		}
+	})
+
+	user, err := userRepo.GetUserByEmail(ctx, email)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if user.ID != id {
+		t.Errorf("wrong id, want %s, got %s", id, user.ID)
+	}
+
+	userUpper, err := userRepo.GetUserByEmail(ctx, strings.ToUpper(email))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if userUpper.ID != id {
+		t.Errorf("wrong id, want %s, got %s", id, userUpper.ID)
+	}
+
+	_, err = userRepo.GetUserByEmail(ctx, "abc@example.com")
+	if !errors.Is(err, domain.ErrUserNotFound) {
+		t.Errorf("wrong error: %s", err)
+	}
+}

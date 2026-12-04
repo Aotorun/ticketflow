@@ -61,3 +61,9 @@ type Booking struct {
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
+
+type User struct {
+	ID           uuid.UUID
+	Email        string
+	PasswordHash string
+}
