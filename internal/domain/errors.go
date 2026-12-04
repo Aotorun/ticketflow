@@ -10,4 +10,5 @@ var (
 	ErrHoldExpired      = errors.New("hold expired")
 	ErrEmailTaken       = errors.New("email already exist")
 	ErrUserNotFound     = errors.New("user not found")
+	ErrInvalidEmail     = errors.New("invalid email")
 )
