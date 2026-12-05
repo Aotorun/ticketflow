@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/Aotorun/ticketflow/internal/auth"
 	"github.com/Aotorun/ticketflow/internal/domain"
 	"github.com/Aotorun/ticketflow/internal/service"
 
@@ -142,6 +143,14 @@ func handlingError(err error) (int, gin.H) {
 		return http.StatusConflict, gin.H{"error": "hold expired"}
 	case errors.Is(err, domain.ErrNotHolder):
 		return http.StatusForbidden, gin.H{"error": "seat is held by another user"}
+	case errors.Is(err, domain.ErrInvalidEmail):
+		return http.StatusBadRequest, gin.H{"error": "invalid email"}
+	case errors.Is(err, auth.ErrPasswordTooLong) || errors.Is(err, auth.ErrPasswordTooShort):
+		return http.StatusBadRequest, gin.H{"error": "password must be 8 to 72 bytes"}
+	case errors.Is(err, domain.ErrEmailTaken):
+		return http.StatusConflict, gin.H{"error": "email already registered"}
+	case errors.Is(err, domain.ErrInvalidCredentials):
+		return http.StatusUnauthorized, gin.H{"error": "invalid email or password"}
 	default:
 		log.Printf("internal error: %v", err)
 		return http.StatusInternalServerError, gin.H{"error": "internal error"}

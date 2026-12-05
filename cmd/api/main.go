@@ -53,6 +53,9 @@ func main() {
 
 	svc := service.NewBookingService(pool, rdb)
 	h := handler.NewBookingHandler(svc)
+	userRepo := postgres.NewUserRepo(pool)
+	authSvc := service.NewAuthService(userRepo, []byte(cfg.JWTSecret), time.Hour)
+	ah := handler.NewAuthHandler(authSvc)
 
 	wg := sync.WaitGroup{}
 
@@ -71,6 +74,8 @@ func main() {
 		wg.Done()
 	}()
 
+	r.POST("/auth/register", ah.Register)
+	r.POST("/auth/login", ah.Login)
 	r.GET("/events/:id/seats", h.GetSeatMap)
 	authorized := r.Group("/", handler.AuthMiddleware([]byte(cfg.JWTSecret)))
 	authorized.POST("/events/:id/reserve", h.ReserveAny)

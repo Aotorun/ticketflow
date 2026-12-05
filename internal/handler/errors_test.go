@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/Aotorun/ticketflow/internal/auth"
 	"github.com/Aotorun/ticketflow/internal/domain"
 )
 
@@ -22,6 +23,11 @@ func TestHandlingError(t *testing.T) {
 		{"hold expired", domain.ErrHoldExpired, http.StatusConflict, "hold expired"},
 		{"not holder", domain.ErrNotHolder, http.StatusForbidden, "seat is held by another user"},
 		{"unknown", errors.New("boom"), http.StatusInternalServerError, "internal error"},
+		{"invalid email", domain.ErrInvalidEmail, http.StatusBadRequest, "invalid email"},
+		{"long password", auth.ErrPasswordTooLong, http.StatusBadRequest, "password must be 8 to 72 bytes"},
+		{"short password", auth.ErrPasswordTooShort, http.StatusBadRequest, "password must be 8 to 72 bytes"},
+		{"email taken", domain.ErrEmailTaken, http.StatusConflict, "email already registered"},
+		{"invalid credentials", domain.ErrInvalidCredentials, http.StatusUnauthorized, "invalid email or password"},
 	}
 
 	for _, tt := range tests {
