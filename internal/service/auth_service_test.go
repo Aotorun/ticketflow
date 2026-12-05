@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/Aotorun/ticketflow/internal/auth"
 	"github.com/Aotorun/ticketflow/internal/domain"
@@ -44,7 +45,7 @@ func (f *fakeStore) GetUserByEmail(ctx context.Context, email string) (domain.Us
 func TestRegisterSuccess(t *testing.T) {
 	ctx := context.Background()
 	store := newFakeStore()
-	svc := service.NewAuthService(store)
+	svc := service.NewAuthService(store, []byte("test-secret"), time.Hour)
 
 	id, err := svc.Register(ctx, "  User@Example.COM  ", "qwerty123")
 	if err != nil {
@@ -81,7 +82,7 @@ func TestRegisterInvalidInput(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := newFakeStore()
-			svc := service.NewAuthService(store)
+			svc := service.NewAuthService(store, []byte("test-secret"), time.Hour)
 
 			_, err := svc.Register(context.Background(), tt.email, tt.password)
 
@@ -98,7 +99,7 @@ func TestRegisterInvalidInput(t *testing.T) {
 func TestRegisterDuplicateEmail(t *testing.T) {
 	ctx := context.Background()
 	store := newFakeStore()
-	svc := service.NewAuthService(store)
+	svc := service.NewAuthService(store, []byte("test-secret"), time.Hour)
 
 	if _, err := svc.Register(ctx, "a@b.com", "qwerty123"); err != nil {
 		t.Fatal(err)
@@ -111,5 +112,50 @@ func TestRegisterDuplicateEmail(t *testing.T) {
 	}
 	if len(store.users) != 1 {
 		t.Errorf("want 1 user, got %d", len(store.users))
+	}
+}
+
+func TestLogin(t *testing.T) {
+	ctx := context.Background()
+	store := newFakeStore()
+	svc := service.NewAuthService(store, []byte("test-secret"), time.Hour)
+
+	id, err := svc.Register(ctx, "a@b.com", "qwerty123")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	token, err := svc.Login(ctx, "a@b.com", "qwerty123")
+	if err != nil {
+		t.Fatal(err)
+	}
+	idFromToken, err := auth.Parse([]byte("test-secret"), token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != idFromToken {
+		t.Errorf("id from token: want %v, got %v", id, idFromToken)
+	}
+
+	token2, err := svc.Login(ctx, " A@b.CoM   ", "qwerty123")
+	if err != nil {
+		t.Fatal(err)
+	}
+	idFromToken2, err := auth.Parse([]byte("test-secret"), token2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != idFromToken2 {
+		t.Errorf("id from token: want %v, got %v", id, idFromToken2)
+	}
+
+	_, err = svc.Login(ctx, "a@b.com", "qwertu321")
+	if !errors.Is(err, domain.ErrInvalidCredentials) {
+		t.Errorf("error wrong password: want %v, got %v", domain.ErrInvalidCredentials, err)
+	}
+
+	_, err = svc.Login(ctx, "aa@b.com", "qwertu321")
+	if !errors.Is(err, domain.ErrInvalidCredentials) {
+		t.Errorf("error wrong email: want %v, got %v", domain.ErrInvalidCredentials, err)
 	}
 }
