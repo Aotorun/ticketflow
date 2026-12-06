@@ -87,7 +87,8 @@ func (b BookingRepo) ReserveAnySeat(ctx context.Context, eventID, userID uuid.UU
 	}
 	defer tx.Rollback(ctx)
 
-	row := tx.QueryRow(ctx, "SELECT seat_id FROM event_seats WHERE event_id = $1 AND status = 'available' FOR UPDATE SKIP LOCKED LIMIT 1", eventID)
+	// row := tx.QueryRow(ctx, "SELECT seat_id FROM event_seats WHERE event_id = $1 AND status = 'available' FOR UPDATE SKIP LOCKED LIMIT 1", eventID)
+	row := tx.QueryRow(ctx, "SELECT seat_id FROM event_seats WHERE event_id = $1 AND status = 'available' LIMIT 1", eventID)
 	var seatForReserve uuid.UUID
 	err = row.Scan(&seatForReserve)
 	if err != nil {
