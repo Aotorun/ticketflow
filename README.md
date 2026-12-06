@@ -1,3 +1,4 @@
+![CI](https://github.com/Aotorun/ticketflow/actions/workflows/ci.yml/badge.svg)
 # ticketflow - система бронирования мест на события
 
 ## Стек
